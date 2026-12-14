@@ -1,0 +1,7 @@
+{
+  "1": {"class_type": "LoadImage", "inputs": {"image": "{{image}}"}},
+  "2": {"class_type": "LoadAudio", "inputs": {"audio": "{{audio}}"}},
+  "3": {"class_type": "RepeatImageBatch", "inputs": {"image": ["1", 0], "amount": "{{frames}}"}},
+  "4": {"class_type": "CreateVideo", "inputs": {"images": ["3", 0], "audio": ["2", 0], "fps": "{{fps}}"}},
+  "5": {"class_type": "SaveVideo", "inputs": {"video": ["4", 0], "filename_prefix": "{{prefix}}", "format": "mp4", "codec": "h264"}}
+}

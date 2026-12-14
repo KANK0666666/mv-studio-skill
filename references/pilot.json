@@ -1,0 +1,12 @@
+{
+  "schema": "mv-pilot/1",
+  "shot": "S01",
+  "fps": "16",
+  "start_frame": 0,
+  "frames": 77,
+  "width": 640,
+  "height": 640,
+  "seed": 42,
+  "lyric": "把风留给我",
+  "prompt": "One continuous close-up of an adult singer in soft side light. A small inhale, lips close then open, a sustained vowel with steady gaze, shoulders relax on release. Locked camera, clear view of the mouth."
+}

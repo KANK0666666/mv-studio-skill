@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src blob:; img-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>逐镜对照 · MV Studio</title>
+<style>
+:root{color-scheme:light;--ink:#232620;--muted:#62675d;--line:#dddfd6;--paper:#f4f4ee;--accent:#cb4b24;--lime:#d0f46d;--dark:#171a17;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+main{width:min(1450px,94%);margin:auto;padding-bottom:22px}button,input,select,textarea,.button{font:inherit;color:inherit}
+button,select,input,textarea,.button{border:1px solid #cfd3c8;border-radius:9px;background:#fff;padding:9px 12px;max-width:100%;min-width:0}
+button,.button{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:14px;line-height:1.4;cursor:pointer;white-space:nowrap;transition:background .15s,transform .15s}
+button:hover,.button:hover{background:#edf1e6}button:active,.button:active{transform:translateY(1px)}button:disabled{opacity:.45;cursor:default}button.on,.solid{background:var(--ink);color:#fff;border-color:transparent}.solid:hover,button.on:hover{background:#373d34}
+.cta{background:var(--lime);color:var(--dark);border-color:transparent}.cta:hover{background:#dbfa8a}button:focus-visible,.button:focus-within,input:focus-visible,select:focus-visible,textarea:focus-visible,canvas:focus-visible{outline:3px solid #649a1e;outline-offset:2px}
+.file{width:1px;height:1px;position:absolute;opacity:0;overflow:hidden}input[type=range]{margin:0;width:100%;padding:0;accent-color:var(--accent);cursor:pointer;min-height:26px}input[type=number]{font-family:var(--mono);width:8em}textarea{resize:vertical;display:block;width:100%}
+header,.row,.brand,.title,.flags,.split,.actions,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.spread,header,.title,footer{justify-content:space-between}
+header{padding:19px 0 16px;border-bottom:1px solid var(--line)}.brand{font-size:18px;font-weight:780;letter-spacing:-.5px}.logo{display:inline-flex;gap:3px;align-items:center;justify-content:center;width:34px;height:31px;border-radius:8px;background:var(--dark)}.logo i{width:3px;height:9px;background:var(--lime);border-radius:4px}.logo i:nth-child(2){height:16px}.logo i:nth-child(3){height:21px}.logo i:nth-child(4){height:12px}
+.eyebrow,.num,.time,.frame,code,kbd{font-family:var(--mono);font-variant-numeric:tabular-nums}.eyebrow{font-size:11px;font-weight:650;letter-spacing:.12em;color:var(--muted)}.eyebrow b,.num{color:var(--accent)}
+.title{padding:23px 0 20px;align-items:flex-end}.title p,p{margin:4px 0 0;color:var(--muted);font-size:14px}h1{font-size:clamp(26px,3vw,36px);line-height:1.24;letter-spacing:-.04em;margin:0}h2{margin:0;font-size:17px;letter-spacing:-.02em}h3{margin:0;font-size:15px}small,.small{font-size:12px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(305px,345px);gap:18px;align-items:start}.panel,.deck{background:white;border:1px solid var(--line);border-radius:16px;min-width:0;overflow:hidden}.panel{padding:18px}
+.stack{display:grid;gap:14px;min-width:0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair>*{min-width:0}.field{display:grid;gap:5px;font-size:13px;font-weight:580}.field input,.field textarea,.field select{width:100%;font-weight:400;font-size:15px}
+.stage{background:var(--dark);position:relative;display:grid;place-items:center;overflow:hidden;color:#fafbf8;min-width:0;isolation:isolate}
+.stage video,.stage img{width:100%;height:100%;object-fit:contain;display:block;position:absolute;inset:0}.stage video{background:#111410}.stage img{object-position:center}.stage [hidden],[hidden]{display:none!important}
+.empty{text-align:center;padding:18px;max-width:95%;color:#e3e8dd;position:relative}.empty .button{margin:14px auto 6px}.empty p{color:#adb5a8;font-size:13px}.empty strong{font-weight:570;font-size:18px;display:block}.guide{font:24px/1 var(--mono);color:var(--lime);display:block;margin:4px auto 18px;border:1px dashed #6a7757;width:55px;border-radius:12px;padding:13px}
+.tag{position:absolute;top:14px;left:14px;font:600 12px var(--mono);border-radius:6px;background:#151815df;color:#f2f6ee;padding:7px 10px;max-width:75%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}.tag b{color:var(--lime);margin-right:5px}
+.transport{padding:15px 18px;display:grid;gap:10px}.frame{font-size:21px;font-weight:700;letter-spacing:-.04em}.time{font-size:14px}.pill{font-size:12px;padding:4px 9px;background:#edf1e7;border-radius:6px;font-weight:600}.actions{gap:7px}.actions button{padding:8px 12px}.actions .solid{min-width:72px}
+.rule{height:1px;background:var(--line)}.status{font-size:13px;color:#45553b;min-height:1.55em;overflow-wrap:anywhere}.error{color:#ad2e13}.note{padding:12px;background:#f4f6f0;border-radius:10px;font-size:13px;line-height:1.65;color:#48513e}
+footer{padding:20px 0 5px;color:var(--muted);font-size:12px}kbd{display:inline-block;border:1px solid #d0d5c8;border-radius:4px;padding:0 4px;background:#fff;font-size:12px}.break{overflow-wrap:anywhere;min-width:0}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.title{padding:18px 0}.title p{font-size:13px}.panel,.transport{padding:14px}.actions{gap:6px}.actions button,.actions select{padding:8px 10px}header{padding:13px 0}footer{align-items:flex-start}.pair{gap:8px}}
+@media(max-width:530px){body{font-size:14px}.eyebrow{letter-spacing:.035em;font-size:10px}.brand{font-size:16px}.frame{font-size:18px}.time{font-size:12px}.layout{gap:12px}.row{gap:7px}.title{align-items:start}.flags{gap:6px}.flags select{padding:7px}.empty strong{font-size:14px}.empty{padding:10px}.empty p{font-size:12px}.guide{display:none}button,.button{white-space:normal}}
+
+.more{border-top:1px solid var(--line);padding:14px 0 10px;font-size:13px;color:var(--muted)}.more p{font-size:13px;margin:0 0 8px}.more b,.more a{color:var(--ink)}.more a{text-underline-offset:3px}.more .row{column-gap:17px;row-gap:5px}
+
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#44483e}.duo .stage{aspect-ratio:16/10;min-height:230px;max-height:58vh}
+.lens{display:flex;align-items:center;justify-content:space-between;background:#242822;color:white;font-size:13px;gap:10px;padding:10px 13px}.lens .button{background:none;color:var(--lime);padding:6px 10px;border-color:#53594c;font-size:12px}
+.lens span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lensWrap{min-width:0}.tag{top:auto;bottom:12px}.transport{gap:13px}.below{margin-top:15px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.below .row{margin-top:9px}.below input{width:6.5em}.below button{padding:8px 10px}.below .panel{padding:15px}.below h2{font-size:15px}.below small{display:block;margin-top:7px}.transport .status{margin:0}#sync{background:#f1f4ed}
+@media(max-width:1020px){.below{grid-template-columns:1fr 1fr}.below .panel:last-child{grid-column:1/-1}.duo .stage{min-height:206px}}
+@media(max-width:600px){.below{grid-template-columns:1fr;gap:9px}.duo .stage{aspect-ratio:4/5;min-height:170px}.lens{padding:8px;gap:5px}.lens .button{padding:5px 7px;font-size:11px}.empty p{display:none}.tag{font-size:10px;left:7px;bottom:7px;padding:4px}.duo .stage video{object-fit:contain}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>MV Studio</div><span class="eyebrow">LOCAL ONLY &nbsp; / &nbsp; <b>02</b> &nbsp; OF &nbsp; 03</span></header>
+<div class="title"><div><h1>逐镜对照</h1><p>左右各选一版，同一时刻看动作。默认半速，只听左侧声音。</p></div><div class="flags"><label class="row small">素材帧率 <select id="fps"><option value="16">16 fps</option><option value="20">20 fps</option><option value="24000/1001">23.976 fps</option><option value="24" selected>24 fps</option><option value="25">25 fps</option><option value="30000/1001">29.97 fps</option><option value="30">30 fps</option><option value="48">48 fps</option><option value="50">50 fps</option><option value="60000/1001">59.94 fps</option><option value="60">60 fps</option></select></label><select id="listen" aria-label="监听声轨"><option value="a">听 A 版</option><option value="b">听 B 版</option><option value="none">静音</option></select></div></div>
+
+<section class="deck">
+  <div class="duo">
+    <div class="lensWrap">
+      <div class="lens"><span id="aName">A　原版</span><label class="button">选择 A<input class="file" id="aFile" type="file" accept="video/*"></label></div>
+      <div class="stage"><video id="a" playsinline preload="auto" hidden></video>
+      <div id="aEmpty" class="empty"><span class="guide">A</span><strong>返修之前</strong><p>左侧作为时间基准</p>
+      <label class="button cta">选择原版<input class="file" type="file" id="aFirst" accept="video/*"></label></div>
+      <span class="tag" id="aFrame" hidden></span></div>
+    </div>
+    <div class="lensWrap">
+      <div class="lens"><span id="bName">B　新版</span><label class="button">选择 B<input class="file" id="bFile" type="file" accept="video/*"></label></div>
+      <div class="stage"><video id="b" playsinline preload="auto" hidden muted></video>
+      <div id="bEmpty" class="empty"><span class="guide">B</span><strong>返修之后</strong><p>用偏移量对齐动作落点</p>
+      <label class="button cta">选择新版<input class="file" type="file" id="bFirst" accept="video/*"></label></div>
+      <span class="tag" id="bFrame" hidden></span></div>
+    </div>
+  </div>
+  <div class="transport">
+    <div class="row spread"><div class="row"><span class="frame" id="cursor">F000000</span><span class="time" id="clock">00:00.000</span></div>
+    <span class="pill" id="sync">等待两版影片</span></div>
+    <input id="seek" type="range" min="0" max="0" step="1" value="0" aria-label="共用时间线">
+    <div class="row spread"><div class="actions"><button id="play" class="solid">播放</button><button id="prev" aria-label="前一帧">−1 帧</button><button id="next" aria-label="后一帧">+1 帧</button><select id="speed" aria-label="播放速度"><option value="0.25">0.25×</option><option value="0.5" selected>0.5×</option><option value="1">1×</option></select></div>
+      <div class="actions"><button id="in">设起点 I</button><button id="out">设终点 O</button><button id="loop" aria-pressed="false">区间循环</button><button id="clear">清除区间</button></div>
+    </div>
+    <div class="status" id="status" role="status">选择两条固定帧率视频。若帧率不同，请先统一导出。</div>
+  </div>
+</section>
+<div class="below">
+  <section class="panel"><h2>定位 A 版</h2>
+    <div class="row"><input id="target" type="number" value="0" min="0" step="1" aria-label="跳转到 A 版帧号"><button id="jump">跳至帧</button></div>
+    <small id="range">从 0 开始编号</small>
+  </section>
+  <section class="panel"><h2>B 版偏移量</h2>
+    <div class="row"><button id="minus" aria-label="偏移减少一帧">−</button><input id="offset" value="0" type="number" step="1" aria-label="B 版偏移帧数"><button id="plus" aria-label="偏移增加一帧">＋</button><button id="zero">归零</button></div>
+    <small>设为 +2 时，左 F10 与右 F12 对照。</small>
+  </section>
+  <section class="panel"><h2>复看范围</h2>
+    <div class="row"><span class="num" id="interval">全片</span><button id="copy">复制区间</button></div>
+    <small>终点为最后一帧的下一帧，复制结果可用于返修。</small>
+  </section>
+</div>
+<footer><span><kbd>空格</kbd> 同步播放　<kbd>←</kbd> <kbd>→</kbd> 逐帧　<kbd>I</kbd> <kbd>O</kbd> 标记范围　<kbd>L</kbd> 循环</span><span>8K黑猫 &nbsp; / &nbsp; 本页离线运行，素材不上传</span></footer>
+<section class="more" aria-label="项目与作者">
+  <p><b>模型无关 · DeepSeek + ComfyUI</b>　使用 DeepSeek 或其他模型驱动的智能体，读取 Skill 并调用脚本即可配合 ComfyUI 完成制作。本页可单独离线使用。</p>
+  <div class="row"><a href="https://github.com/KANK0666666/mv-studio-skill" target="_blank" rel="noopener noreferrer">完整教程</a><a href="https://github.com/KANK0666666/8k-cat-skills" target="_blank" rel="noopener noreferrer">8K黑猫技能库</a><a href="https://x.com/LinMI7362" target="_blank" rel="noopener noreferrer">X @LinMI7362</a><span>抖音 8K黑猫 · 74258862383</span><span>快手 8K黑猫</span></div>
+</section>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const urls=new Map();
+function attach(el,file) {
+  if(urls.has(el)) URL.revokeObjectURL(urls.get(el));
+  const next=URL.createObjectURL(file); urls.set(el,next); el.src=next;
+}
+addEventListener("pagehide",e=>{if(!e.persisted) urls.forEach(url=>URL.revokeObjectURL(url))});
+function message(text,bad=false){$("status").textContent=text;$("status").classList.toggle("error",bad)}
+function fps(){const [n,d=1]=$("fps").value.split("/").map(Number);return n/d}
+function clamp(n,lo,hi){return Math.min(hi,Math.max(lo,n))}
+function clock(t){
+  const ms=Math.round(Math.max(0,t)*1000),two=n=>String(n).padStart(2,"0");
+  return (ms>=3600000 ? two(Math.floor(ms/3600000))+":" : "")+two(Math.floor(ms/60000)%60)+":"+two(Math.floor(ms/1000)%60)+"."+String(ms%1000).padStart(3,"0");
+}
+function download(name,body){
+  const url=URL.createObjectURL(new Blob([body],{type:"application/json;charset=utf-8"}));
+  const a=document.createElement("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+async function copy(text){
+  try{await navigator.clipboard.writeText(text);message("已复制到剪贴板。")}
+  catch{
+    const input=document.createElement("textarea");document.body.append(input);input.value=text;input.select();
+    let ok=false;try{ok=document.execCommand("copy")}catch{}
+    if(ok){input.remove();message("已复制到剪贴板。")}
+    else{message("浏览器限制复制，请复制下方已选文本，或下载 JSON。");input.onblur=()=>input.remove()}
+  }
+}
+function editing(e){return e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||(e.target.tagName==="BUTTON"&&e.code==="Space")}
+function bindFile(id,fn){
+  $(id).onchange=e=>{const f=e.target.files[0];if(f) fn(f);e.target.value=""};
+}
+
+const left=$("a"),right=$("b"),videos=[left,right],ready={a:false,b:false};
+let cur=0,lo=0,hi=0,offset=0,begin=0,end=1,loop=false,playing=false,raf=0,epoch=0;
+function both(){return ready.a&&ready.b}
+function can(){if(!both()){message("请先选择 A 和 B 两个版本。",true);return false}return true}
+function pause(){
+  playing=false;epoch++;cancelAnimationFrame(raf);videos.forEach(v=>v.pause());$("play").textContent="播放";
+}
+function display(f){
+  cur=clamp(Math.round(f),lo,hi);
+  $("seek").value=cur;if(document.activeElement!==$("target"))$("target").value=cur;
+  $("cursor").textContent="F"+String(cur).padStart(6,"0");$("clock").textContent=clock(cur/fps());
+  $("aFrame").textContent="A · F"+cur;$("bFrame").textContent="B · F"+(cur+offset);
+}
+function place(f){
+  display(f);left.currentTime=(cur+0.1)/fps();right.currentTime=(cur+offset+0.1)/fps();
+}
+function seek(f){
+  if(!can())return;pause();place(f);
+  $("sync").textContent="正在定位…";checkPosition();
+}
+function checkPosition(){
+  if(!both()||playing||left.seeking||right.seeking)return;
+  const error=Math.max(Math.abs(left.currentTime*fps()-cur),Math.abs(right.currentTime*fps()-cur-offset));
+  $("sync").textContent=error<0.6?"暂停 · 时间已对齐":"定位有偏差 · 请复核帧率";
+}
+videos.forEach(v=>v.addEventListener("seeked",checkPosition));
+function interval(){
+  $("interval").textContent="[ "+begin+", "+end+" ) · "+(end-begin)+" 帧";
+  $("loop").classList.toggle("on",loop);$("loop").setAttribute("aria-pressed",String(loop));
+}
+function resetRange(){begin=lo;end=hi+1;loop=false;interval()}
+function setup(shift=0){
+  pause();if(!both())return;
+  const na=Math.round(left.duration*fps()),nb=Math.round(right.duration*fps());
+  if(!Number.isFinite(shift)||!Number.isInteger(shift)||shift>=nb||shift<=-na){
+    $("offset").value=offset;return message("没有重叠帧，偏移量须为有效整数。",true);
+  }
+  offset=shift;$("offset").value=offset;
+  lo=Math.max(0,-offset);hi=Math.min(na-1,nb-1-offset);
+  $("seek").min=$("target").min=lo;$("seek").max=$("target").max=hi;
+  $("range").textContent="共同范围 F"+lo+" – F"+hi;
+  resetRange();seek(cur);
+  message("共同区间 "+(hi-lo+1)+" 帧。"+(na===nb?"":"两版时长不同，已取交集。")+"先核对同一个动作的起落。");
+}
+for(const id of ["a","b"]){
+  const v=$(id);
+  function pick(file){
+    pause();ready[id]=false;v.hidden=true;$(id+"Empty").hidden=false;$(id+"Frame").hidden=true;
+    $(id+"Name").textContent=id.toUpperCase()+"　"+file.name;
+    cur=0;attach(v,file);$("sync").textContent="等待读取";
+  }
+  bindFile(id+"File",pick);bindFile(id+"First",pick);
+  v.onloadedmetadata=()=>{
+    if(!Number.isFinite(v.duration)||v.duration*fps()<1)return message("无法读取片长，请使用固定帧率 MP4。",true);
+    ready[id]=true;v.hidden=$(id+"Frame").hidden=false;$(id+"Empty").hidden=true;
+    if(both())setup();else message("请再打开另一个版本。");
+  };
+  v.onerror=()=>{pause();ready[id]=false;message(id.toUpperCase()+" 版无法解码，请更换文件。",true)};
+  v.onclick=()=>toggle();
+}
+function audio(){left.muted=$("listen").value!=="a";right.muted=$("listen").value!=="b"}
+function speed(){videos.forEach(v=>v.playbackRate=+$("speed").value)}
+function tick(){
+  if(!playing)return;
+  const f=Math.floor(left.currentTime*fps()+0.0001);
+  if(left.ended||right.ended||f>hi||(loop&&f>=end)){
+    if(!loop){seek(hi);return}
+    pause();place(begin);toggle();return;
+  }
+  display(f);
+  const delta=(right.currentTime-left.currentTime)*fps()-offset;
+  if(!right.seeking&&!left.seeking&&Math.abs(delta)>0.8){
+    right.currentTime=Math.max(0,left.currentTime+offset/fps());
+  }
+  $("sync").textContent="B 偏差 "+delta.toFixed(1)+" 帧 · "+$("speed").value+"×";
+  raf=requestAnimationFrame(tick);
+}
+async function toggle(){
+  if(!can())return;
+  if(playing){seek(cur);return}
+  if(loop&&(cur<begin||cur>=end-1))place(begin);
+  else if(cur>=hi)place(lo);
+  speed();audio();const id=++epoch;playing=true;$("play").textContent="暂停";
+  try{
+    await Promise.all(videos.map(v=>v.play()));
+    if(epoch===id)tick();
+  }catch{if(epoch===id){pause();message("播放受限，请等两侧读取完成再试。",true)}}
+}
+$("play").onclick=toggle;
+$("listen").onchange=audio;$("speed").onchange=speed;$("fps").onchange=()=>setup();
+$("seek").oninput=e=>seek(+e.target.value);$("jump").onclick=()=>seek(+$("target").value);
+$("target").onkeydown=e=>{if(e.key==="Enter")seek(+e.target.value)};
+$("prev").onclick=()=>seek(cur-1);$("next").onclick=()=>seek(cur+1);
+$("minus").onclick=()=>setup(offset-1);$("plus").onclick=()=>setup(offset+1);
+$("zero").onclick=()=>setup(0);$("offset").onchange=e=>setup(+e.target.value);
+$("in").onclick=()=>{if(can()){begin=cur;if(end<=begin)end=hi+1;interval()}};
+$("out").onclick=()=>{if(can()){end=cur+1;if(end<=begin)begin=lo;interval()}};
+$("loop").onclick=()=>{if(can()){if(end-begin<2)return message("请至少选择两帧。",true);loop=!loop;interval();if(loop&&!playing)seek(begin)}};
+$("clear").onclick=()=>{if(can())resetRange()};
+$("copy").onclick=()=>{if(can())copy("fps "+$("fps").value+"  A ["+begin+", "+end+")  B ["+(begin+offset)+", "+(end+offset)+")  --blur "+begin+" "+end)};
+document.addEventListener("keydown",e=>{
+  if(editing(e))return;
+  if(e.code==="Space"){e.preventDefault();toggle()}
+  if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();seek(cur+(e.key==="ArrowLeft"?-1:1))}
+  const key={KeyI:"in",KeyO:"out",KeyL:"loop"}[e.code];if(key&&!e.repeat)$(key).click();
+});
+
+</script>
+</body>
+</html>

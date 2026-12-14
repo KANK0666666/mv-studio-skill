@@ -1,0 +1,13 @@
+{
+  "schema": "mv-edit/1",
+  "fps": "24",
+  "width": 1280,
+  "height": 720,
+  "music": "mix.wav",
+  "music_start": 0,
+  "shots": [
+    {"id": "S01", "file": "voice.mp4", "source_in": 0, "start": 0, "end": 72},
+    {"id": "S02", "file": "detail.mp4", "source_in": 6, "start": 72, "end": 108, "event": {"source": 18, "timeline": 84}},
+    {"id": "S03", "file": "wide.mp4", "source_in": 0, "start": 108, "end": 168}
+  ]
+}
