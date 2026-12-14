@@ -118,8 +118,8 @@ python3 scripts/mv.py check work/S01-a/result-01.mp4 --fps 16 --frames 77
 
 ## 继续学习与联系
 
-- [8K黑猫技能库](https://github.com/KANK0666666/8k-cat-skills) · [GitHub 主页](https://github.com/KANK0666666) · [X @LinMI7362](https://x.com/LinMI7362)
-- 抖音搜 **8K黑猫**，抖音号 **74258862383**。快手搜 **8K黑猫**。
+- [8K黑猫技能库](https://github.com/KANK0666666/8k-cat-skills) · [GitHub 主页](https://github.com/KANK0666666) · [X @LinMI7362](https://x.com/LinMI7362) · [抖音 8K黑猫](https://www.douyin.com/user/MS4wLjABAAAAgjrLzWFwds-V6JdD04abIiocwmHGQHkOUdlLQep8dE0-zCW4YPD3hjnhOlfDbqez)
+- 抖音号 **74258862383**，快手搜 **8K黑猫**。
 - [反馈问题](https://github.com/KANK0666666/mv-studio-skill/issues) 时写明步骤、帧率、预期和实际表现。请勿贴私人素材、访问凭据或完整环境日志。
 - 授权咨询可通过 [X](https://x.com/LinMI7362) 联系作者。源码公开，适用 [8K黑猫个人学习许可](LICENSE)。工具许可不包含第三方模型、音乐、肖像或其他素材的授权。
 
