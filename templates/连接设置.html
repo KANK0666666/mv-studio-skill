@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src blob:; img-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>连接设置 · MV Studio</title>
+<style>
+:root{color-scheme:light;--ink:#232620;--muted:#62675d;--line:#dddfd6;--paper:#f4f4ee;--accent:#cb4b24;--lime:#d0f46d;--dark:#171a17;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+main{width:min(1450px,94%);margin:auto;padding-bottom:22px}button,input,select,textarea,.button{font:inherit;color:inherit}
+button,select,input,textarea,.button{border:1px solid #cfd3c8;border-radius:9px;background:#fff;padding:9px 12px;max-width:100%;min-width:0}
+button,.button{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:14px;line-height:1.4;cursor:pointer;white-space:nowrap;transition:background .15s,transform .15s}
+button:hover,.button:hover{background:#edf1e6}button:active,.button:active{transform:translateY(1px)}button:disabled{opacity:.45;cursor:default}button.on,.solid{background:var(--ink);color:#fff;border-color:transparent}.solid:hover,button.on:hover{background:#373d34}
+.cta{background:var(--lime);color:var(--dark);border-color:transparent}.cta:hover{background:#dbfa8a}button:focus-visible,.button:focus-within,input:focus-visible,select:focus-visible,textarea:focus-visible,canvas:focus-visible{outline:3px solid #649a1e;outline-offset:2px}
+.file{width:1px;height:1px;position:absolute;opacity:0;overflow:hidden}input[type=range]{margin:0;width:100%;padding:0;accent-color:var(--accent);cursor:pointer;min-height:26px}input[type=number]{font-family:var(--mono);width:8em}textarea{resize:vertical;display:block;width:100%}
+header,.row,.brand,.title,.flags,.split,.actions,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.spread,header,.title,footer{justify-content:space-between}
+header{padding:19px 0 16px;border-bottom:1px solid var(--line)}.brand{font-size:18px;font-weight:780;letter-spacing:-.5px}.logo{display:inline-flex;gap:3px;align-items:center;justify-content:center;width:34px;height:31px;border-radius:8px;background:var(--dark)}.logo i{width:3px;height:9px;background:var(--lime);border-radius:4px}.logo i:nth-child(2){height:16px}.logo i:nth-child(3){height:21px}.logo i:nth-child(4){height:12px}
+.eyebrow,.num,.time,.frame,code,kbd{font-family:var(--mono);font-variant-numeric:tabular-nums}.eyebrow{font-size:11px;font-weight:650;letter-spacing:.12em;color:var(--muted)}.eyebrow b,.num{color:var(--accent)}
+.title{padding:23px 0 20px;align-items:flex-end}.title p,p{margin:4px 0 0;color:var(--muted);font-size:14px}h1{font-size:clamp(26px,3vw,36px);line-height:1.24;letter-spacing:-.04em;margin:0}h2{margin:0;font-size:17px;letter-spacing:-.02em}h3{margin:0;font-size:15px}small,.small{font-size:12px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(305px,345px);gap:18px;align-items:start}.panel,.deck{background:white;border:1px solid var(--line);border-radius:16px;min-width:0;overflow:hidden}.panel{padding:18px}
+.stack{display:grid;gap:14px;min-width:0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair>*{min-width:0}.field{display:grid;gap:5px;font-size:13px;font-weight:580}.field input,.field textarea,.field select{width:100%;font-weight:400;font-size:15px}
+.stage{background:var(--dark);position:relative;display:grid;place-items:center;overflow:hidden;color:#fafbf8;min-width:0;isolation:isolate}
+.stage video,.stage img{width:100%;height:100%;object-fit:contain;display:block;position:absolute;inset:0}.stage video{background:#111410}.stage img{object-position:center}.stage [hidden],[hidden]{display:none!important}
+.empty{text-align:center;padding:18px;max-width:95%;color:#e3e8dd;position:relative}.empty .button{margin:14px auto 6px}.empty p{color:#adb5a8;font-size:13px}.empty strong{font-weight:570;font-size:18px;display:block}.guide{font:24px/1 var(--mono);color:var(--lime);display:block;margin:4px auto 18px;border:1px dashed #6a7757;width:55px;border-radius:12px;padding:13px}
+.tag{position:absolute;top:14px;left:14px;font:600 12px var(--mono);border-radius:6px;background:#151815df;color:#f2f6ee;padding:7px 10px;max-width:75%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}.tag b{color:var(--lime);margin-right:5px}
+.transport{padding:15px 18px;display:grid;gap:10px}.frame{font-size:21px;font-weight:700;letter-spacing:-.04em}.time{font-size:14px}.pill{font-size:12px;padding:4px 9px;background:#edf1e7;border-radius:6px;font-weight:600}.actions{gap:7px}.actions button{padding:8px 12px}.actions .solid{min-width:72px}
+.rule{height:1px;background:var(--line)}.status{font-size:13px;color:#45553b;min-height:1.55em;overflow-wrap:anywhere}.error{color:#ad2e13}.note{padding:12px;background:#f4f6f0;border-radius:10px;font-size:13px;line-height:1.65;color:#48513e}
+footer{padding:20px 0 5px;color:var(--muted);font-size:12px}kbd{display:inline-block;border:1px solid #d0d5c8;border-radius:4px;padding:0 4px;background:#fff;font-size:12px}.break{overflow-wrap:anywhere;min-width:0}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.title{padding:18px 0}.title p{font-size:13px}.panel,.transport{padding:14px}.actions{gap:6px}.actions button,.actions select{padding:8px 10px}header{padding:13px 0}footer{align-items:flex-start}.pair{gap:8px}}
+@media(max-width:530px){body{font-size:14px}.eyebrow{letter-spacing:.035em;font-size:10px}.brand{font-size:16px}.frame{font-size:18px}.time{font-size:12px}.layout{gap:12px}.row{gap:7px}.title{align-items:start}.flags{gap:6px}.flags select{padding:7px}.empty strong{font-size:14px}.empty{padding:10px}.empty p{font-size:12px}.guide{display:none}button,.button{white-space:normal}}
+
+.more{border-top:1px solid var(--line);padding:14px 0 10px;font-size:13px;color:var(--muted)}.more p{font-size:13px;margin:0 0 8px}.more b,.more a{color:var(--ink)}.more a{text-underline-offset:3px}.more .row{column-gap:17px;row-gap:5px}
+
+main{width:min(1120px,93%)}
+.settings{display:grid;grid-template-columns:1.35fr 1fr;align-items:start;gap:18px}
+.part{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.part span{display:inline-block;margin-right:8px;font-weight:500;font-size:15px}
+h2{font-size:19px}select{font-size:14px;font-weight:600;max-width:100%}
+pre,code{font-size:13px;line-height:1.68;overflow-wrap:anywhere;white-space:pre-wrap}
+pre{background:#f4f6f0;padding:14px;border-radius:10px;margin:0;max-height:345px;overflow:auto}
+#summary{position:sticky;top:14px;gap:18px}.rail{display:grid;gap:8px;padding:16px;background:#1e241f;color:#fbfff4;border-radius:12px}
+.rail div{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.rail b{font-weight:500;color:var(--lime);overflow-wrap:anywhere;text-align:right}
+.steps{padding:0;margin:0;list-style:none;counter-reset:step;display:grid;gap:12px}
+.steps li{position:relative;counter-increment:step;padding-left:31px;font-size:14px;overflow-wrap:anywhere}
+.steps li:before{content:counter(step);position:absolute;left:0;top:0;background:#e9ece2;border-radius:50%;width:22px;line-height:22px;text-align:center;font:600 12px/22px var(--mono)}
+#more{overflow-wrap:anywhere}summary{font-weight:600;cursor:pointer;font-size:14px;margin-bottom:8px}
+input[type=text]{max-width:100%}a{color:var(--ink);text-underline-offset:3px}
+#save{font-size:15px;padding:13px}.field{font-weight:600}.status{line-height:1.6}
+#copy{font-size:13px}#sunoHelp{margin-top:2px}
+@media(max-width:840px){.settings{grid-template-columns:minmax(0,1fr)}#summary{position:static}}
+@media(max-width:500px){.panel{padding:15px}.part{gap:8px}.part select{width:100%}.pair{grid-template-columns:minmax(0,1fr)}.title{gap:8px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>MV Studio</div><span class="eyebrow">LOCAL ONLY &nbsp; / &nbsp; <b>SETUP</b></span></header>
+<div class="title"><div><h1>连接设置</h1><p>谁来编导，歌曲从哪来，视频在哪做。只配置你要用的服务。</p></div><div class="flags"><span class="pill">离线填写 · 不收集密钥</span></div></div>
+
+<div class="settings">
+<div class="stack">
+<section class="panel stack">
+  <div class="part"><h2><span class="num">01</span>编导</h2>
+    <select id="planner" aria-label="编导方式">
+      <option value="agent">当前智能体 · 推荐</option>
+      <option value="deepseek">DeepSeek 官方 API</option>
+      <option value="compatible">其他兼容的对话接口</option>
+    </select>
+  </div>
+  <div class="stack" id="agentHelp">
+    <p>已经在 DeepSeek Harness、Codex 或 Claude Code 里聊天？让它读取 SKILL.md，就能沿用当前模型。</p>
+    <details><summary>DeepSeek Harness 怎么安装？</summary>
+      <p>在项目根目录执行下方命令，再把项目选为工作区。如果已有同名技能，先检查旧版本。</p>
+      <pre>git clone --depth 1 https://github.com/KANK0666666/mv-studio-skill.git .dsh/skills/mv-studio-skill</pre>
+    </details>
+  </div>
+  <div id="modelOptions" class="stack" hidden>
+    <label class="field">对话服务根地址<input id="plannerUrl" type="text" value="https://api.deepseek.com" readonly></label>
+    <label class="field">模型名称<input id="plannerModel" type="text" value="deepseek-flash" maxlength="128"></label>
+    <p>只发送你选的文字简报、时长和画幅。仅在运行编导命令时按提示输入密钥。</p>
+  </div>
+</section>
+<section class="panel stack">
+  <div class="part"><h2><span class="num">02</span>音乐</h2>
+    <select id="music" aria-label="音乐来源">
+      <option value="file">导入已有歌曲</option><option value="suno">Suno 官方 MCP</option>
+    </select>
+  </div>
+  <p id="localSong">自己准备混音或人声文件，直接在「下一首试唱」里选歌。无需音乐服务登录。</p>
+  <div id="sunoOptions" class="stack" hidden>
+    <div class="pair">
+      <label class="field">使用哪个客户端<select id="host">
+        <option value="dsh">DeepSeek Harness</option><option value="codex">Codex</option>
+        <option value="claude">Claude Code</option><option value="json">其他 MCP 客户端</option></select></label>
+      <label class="field">连接名称<input type="text" id="server" value="suno" maxlength="32"></label>
+    </div>
+    <pre id="sunoHelp"></pre>
+    <div class="row spread"><button id="copySuno">复制连接步骤</button><a href="https://help.suno.com/en/articles/14551425" target="_blank" rel="noopener noreferrer">官方说明 ↗</a></div>
+    <small>保存此文件不会替你登录。添加服务后，在客户端授权，只查账号、用量和曲库。不要用生成歌曲测试连接。</small>
+  </div>
+</section>
+<section class="panel stack">
+  <div class="part"><h2><span class="num">03</span>视频</h2>
+    <select id="video" aria-label="视频服务">
+      <option value="comfyui">ComfyUI · 本地或云端</option>
+      <option value="bailian">百炼 · 万相声音驱动</option>
+      <option value="custom">自定义视频任务 API</option>
+    </select>
+  </div>
+  <div id="comfyOptions" class="stack">
+    <label class="field">ComfyUI 根地址<input id="comfyUrl" type="text" placeholder="选填，也可以设置 COMFYUI_URL"></label>
+    <small>打开你的 ComfyUI 编辑器，复制浏览器地址栏里的服务根地址和端口。如果不确定，先留空，请智能体检查。</small>
+    <label class="field">工作流<select id="workflow">
+      <option value="workflows/wan-s2v.json">Wan S2V · 正式试唱</option>
+      <option value="workflows/check.json">静帧与声音 · 检查收发</option>
+      <option value="other">使用自己的 API 格式 JSON</option></select></label>
+    <label class="field" id="graphField" hidden>相对技能目录的文件名<input id="graph" type="text" value="work/custom.json"></label>
+    <label class="field">网关认证<select id="comfyAuth"><option value="none">无额外认证</option><option value="bearer">Bearer · 仅 HTTPS</option></select></label>
+  </div>
+  <div id="apiOptions" class="stack" hidden>
+    <label class="field">视频服务根地址<input id="apiUrl" type="text"></label>
+    <small id="apiTip"></small>
+    <label class="field">视频模型<input id="videoModel" type="text" value="wan2.2-s2v" maxlength="128"></label>
+    <label class="field">分辨率<select id="resolution"><option>480P</option><option>720P</option></select></label>
+    <label class="field" id="mappingField" hidden>请求映射文件<input id="mapping" type="text" value="references/video-api.example.json"></label>
+    <small>这里不填素材链接。需要链接的接口在实际提交前使用临时授权的 HTTPS 地址。请先核对视频时长与报价。</small>
+  </div>
+</section>
+</div>
+<aside class="panel stack" id="summary">
+  <div class="row spread"><h2>你的制作流程</h2><button id="reset">恢复默认</button></div>
+  <div class="rail"><div>编导<b id="pName"></b></div><div>音乐<b id="mName"></b></div><div>视频<b id="vName"></b></div></div>
+  <ol class="steps">
+    <li>下载配置，把文件放到与 <code>SKILL.md</code> 同一目录。若已有配置，先备份。</li>
+    <li id="nextStep"></li>
+    <li>在技能目录执行本地检查。页面不会联网、保存账户或自动开始制作。</li>
+  </ol>
+  <pre>python3 scripts/connect.py check</pre>
+  <div id="status" class="status" role="status" aria-live="polite"></div>
+  <button id="save" class="solid">下载 mv.config.json</button>
+  <details id="more"><summary>查看配置内容</summary><pre id="json"></pre><div class="row"><button id="copy">复制 JSON</button></div></details>
+  <div class="note">密钥只在自己的终端或客户端内填写。不要把密钥、临时链接或私有配置发给聊天助手，也不要提交到仓库。</div>
+</aside>
+</div>
+<footer><span>离线工具　/　连接设置</span><span>8K黑猫 &nbsp; / &nbsp; 本页离线运行，素材不上传</span></footer>
+<section class="more" aria-label="项目与作者">
+  <p><b>模型无关 · DeepSeek + ComfyUI</b>　使用 DeepSeek 或其他模型驱动的智能体，读取 Skill 并调用脚本即可配合 ComfyUI 完成制作。本页可单独离线使用。</p>
+  <div class="row"><a href="https://github.com/KANK0666666/mv-studio-skill" target="_blank" rel="noopener noreferrer">完整教程</a><a href="https://github.com/KANK0666666/8k-cat-skills" target="_blank" rel="noopener noreferrer">8K黑猫技能库</a><a href="https://x.com/LinMI7362" target="_blank" rel="noopener noreferrer">X @LinMI7362</a><a href="https://www.douyin.com/user/MS4wLjABAAAAgjrLzWFwds-V6JdD04abIiocwmHGQHkOUdlLQep8dE0-zCW4YPD3hjnhOlfDbqez" target="_blank" rel="noopener noreferrer">抖音 8K黑猫 · 74258862383</a><span>快手 8K黑猫</span></div>
+</section>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const urls=new Map();
+function attach(el,file) {
+  if(urls.has(el)) URL.revokeObjectURL(urls.get(el));
+  const next=URL.createObjectURL(file); urls.set(el,next); el.src=next;
+}
+addEventListener("pagehide",e=>{if(!e.persisted) urls.forEach(url=>URL.revokeObjectURL(url))});
+function message(text,bad=false){$("status").textContent=text;$("status").classList.toggle("error",bad)}
+function fps(){const [n,d=1]=$("fps").value.split("/").map(Number);return n/d}
+function clamp(n,lo,hi){return Math.min(hi,Math.max(lo,n))}
+function clock(t){
+  const ms=Math.round(Math.max(0,t)*1000),two=n=>String(n).padStart(2,"0");
+  return (ms>=3600000 ? two(Math.floor(ms/3600000))+":" : "")+two(Math.floor(ms/60000)%60)+":"+two(Math.floor(ms/1000)%60)+"."+String(ms%1000).padStart(3,"0");
+}
+function download(name,body){
+  const url=URL.createObjectURL(new Blob([body],{type:"application/json;charset=utf-8"}));
+  const a=document.createElement("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+async function copy(text){
+  try{await navigator.clipboard.writeText(text);message("已复制到剪贴板。")}
+  catch{
+    const input=document.createElement("textarea");document.body.append(input);input.value=text;input.select();
+    let ok=false;try{ok=document.execCommand("copy")}catch{}
+    if(ok){input.remove();message("已复制到剪贴板。")}
+    else{message("浏览器限制复制，请复制下方已选文本，或下载 JSON。");input.onblur=()=>input.remove()}
+  }
+}
+function editing(e){return e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||(e.target.tagName==="BUTTON"&&e.code==="Space")}
+function bindFile(id,fn){
+  $(id).onchange=e=>{const f=e.target.files[0];if(f) fn(f);e.target.value=""};
+}
+
+const val=id=>$(id).value.trim();
+const label=id=>$(id).selectedOptions[0].textContent.split(" · ")[0];
+const defaultUrl="https://api.deepseek.com";
+const suno="https://api.suno.com/mcp";
+function check(ok,text){if(!ok)throw Error(text)}
+function url(s,allowHttp=false){
+  let u;
+  try{u=new URL(s)}catch{throw Error("请填写完整地址，包括协议。")}
+  check(/^[\x21-\x7E]+$/.test(s)&&!/[?#@%\\]/.test(s)&&s.includes("://")&&u.hostname&&
+    (u.protocol==="https:"||(allowHttp&&u.protocol==="http:"))&&!s.includes("/../"),"请使用不含账号、签名和查询串的根地址。远程 API 必须用 HTTPS。");
+  check(!u.hostname.endsWith(".example.org"),"请替换示例域名。");
+  return s.replace(/\/+$/,"");
+}
+function path(value){
+  check(!value.includes("..")&&!value.startsWith("/")&&!/[:?#\\]/.test(value)&&value.endsWith(".json"),"请填写相对技能目录的 JSON 文件名。");
+  return value;
+}
+function guide(name){
+  return {
+    dsh:"插件 → 连接器 → 添加 MCP 服务器\n选择远程，认证选择 OAuth\n名称 "+name+"\n地址 "+suno+"\n保存并启用 → 连接 → 登录 → 测试连接",
+    codex:"codex mcp add "+name+" --url "+suno+"\ncodex mcp login "+name,
+    claude:"claude mcp add --transport http "+name+" "+suno+"\n进入会话运行 /mcp 并登录。",
+    json:JSON.stringify({mcpServers:{[name]:{type:"http",url:suno}}},null,2)
+  }[val("host")];
+}
+function update(){
+  const p=val("planner"),v=val("video"),m=val("music"),isComfy=v==="comfyui",isAgent=p==="agent",isWan=v==="bailian";
+  $("pName").textContent=label("planner");$("mName").textContent=label("music");$("vName").textContent=label("video");
+  $("agentHelp").hidden=!isAgent;$("modelOptions").hidden=isAgent;
+  $("plannerUrl").readOnly=p!=="compatible";
+  $("localSong").hidden=m==="suno";$("sunoOptions").hidden=m!=="suno";
+  $("comfyOptions").hidden=!isComfy;$("apiOptions").hidden=isComfy;
+  $("graphField").hidden=val("workflow")!=="other";$("mappingField").hidden=v!=="custom";
+  $("videoModel").readOnly=isWan;
+  $("apiTip").textContent=isWan?"使用北京地域业务空间地址，格式为 https://业务空间编号.cn-beijing.maas.aliyuncs.com/api/v1":"填写服务根地址。请复制示例映射文件，按供应商文档修改提交路径、状态字段和下载域名。";
+  let keys=[];
+  if(p==="deepseek")keys.push("DEEPSEEK_API_KEY");
+  if(p==="compatible")keys.push("MV_PLANNER_KEY");
+  if(isComfy&&val("comfyAuth")==="bearer")keys.push("MV_COMFY_KEY");
+  if(!isComfy)keys.push(isWan?"DASHSCOPE_API_KEY":"MV_VIDEO_KEY");
+  $("nextStep").textContent=(m==="suno"?"在当前客户端连接 Suno。":"准备本地歌曲。")+(keys.length?"实际调用时用 --ask 临时输入，或在对应进程设置 "+keys.join("、")+"。":"沿用智能体和已有服务，无需在这里提供凭据。");
+  const name=m==="suno"?val("server"):"suno";
+  const nameOk=/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,31}$/.test(name);
+  $("copySuno").disabled=!nameOk;
+  $("sunoHelp").textContent=nameOk?guide(name):"请核对连接名称。";
+  try{
+    check(nameOk,"请用英文或数字开头，后面可加短横线和下划线。");
+    const comfy=isComfy&&val("comfyUrl")?url(val("comfyUrl"),val("comfyAuth")==="none"):"";
+    check(!/\/(prompt|object_info|view|history)$/.test(comfy),"请移除地址末尾的接口名。");
+    const base=isComfy?"":url(val("apiUrl"));
+    if(isWan)check(/^https:\/\/[a-zA-Z0-9-]+\.cn-beijing\.maas\.aliyuncs\.com\/api\/v1$/.test(base)&&!/workspaceid/i.test(base),"请填写实际的北京地域业务空间根地址。");
+    const data={
+      schema:"mv-connections/1",
+      planner:{mode:p,base_url:p==="compatible"?url(val("plannerUrl")):defaultUrl,model:isAgent?"deepseek-flash":val("plannerModel")},
+      music:{mode:m,server:name},
+      video:{mode:v,base_url:base,model:v==="custom"?val("videoModel"):"wan2.2-s2v",resolution:val("resolution"),
+        mapping:v==="custom"?path(val("mapping")):"references/video-api.example.json"},
+      comfyui:{url:comfy,workflow:isComfy?(val("workflow")==="other"?path(val("graph")):val("workflow")):"workflows/wan-s2v.json",auth:isComfy?val("comfyAuth"):"none"}
+    };
+    check([data.planner.model,data.video.model].every(x=>/^[\w.\/:-]{1,128}$/.test(x)&&!/^sk-/i.test(x)),"请填模型名称，不要填写密钥。");
+    $("json").textContent=JSON.stringify(data,null,2);
+    $("copy").disabled=$("save").disabled=false;
+    message(isComfy&&!comfy?"地址留空时从 COMFYUI_URL 读取。也可先离线练习。":"格式已检查。尚未验证网络连接或账户权限。");
+  }catch(err){
+    $("json").textContent="参数待补充";$("copy").disabled=$("save").disabled=true;message(err.message,true);
+  }
+}
+document.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",e=>{
+  if(el.id==="planner"){
+    const own=val("planner")==="compatible";
+    $("plannerUrl").value=own?"":defaultUrl;$("plannerModel").value=own?"":"deepseek-flash";
+  }
+  if(el.id==="video"){
+    $("apiUrl").value="";$("videoModel").value=val("video")==="custom"?"":"wan2.2-s2v";
+  }
+  update();
+}));
+$("save").onclick=()=>{update();if(!$("save").disabled)download("mv.config.json",$("json").textContent+"\n")};
+$("copy").onclick=()=>copy($("json").textContent);
+$("copySuno").onclick=()=>copy($("sunoHelp").textContent);
+$("reset").onclick=()=>{
+  document.querySelectorAll("select").forEach(el=>el.selectedIndex=0);
+  document.querySelectorAll("input").forEach(el=>el.value=el.defaultValue);update();
+};
+update();
+
+</script>
+</body>
+</html>

@@ -2,8 +2,8 @@
 
 import argparse
 import hashlib
+import http.client
 import json
-import os
 import re
 import uuid
 import time
@@ -12,9 +12,11 @@ import urllib.parse
 import urllib.request
 from pathlib import Path, PurePosixPath
 
-from common import ROOT, local, main_guard, output, rate, read, require, validate_pilot, video_info, write
+from common import local, main_guard, output, rate, read, require, validate_pilot, video_info, write
 
-DEFAULT = ROOT / "workflows" / "wan-s2v.json"
+from remote import NoRedirect, http_error
+from settings import comfy_url, credential, load, resource
+
 PLACE = re.compile(r"\{\{([a-z_]+)\}\}")
 MEDIA = {".mp4", ".webm", ".mkv", ".mov"}
 MODELS = {"unet_name", "audio_encoder_name", "clip_name", "vae_name", "ckpt_name", "lora_name"}
@@ -78,23 +80,19 @@ def validate_nodes(graph, catalog):
                 require(value in choices, f"实例未列出模型 {value}，请先匹配节点的文件名")
 
 
-class NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *args):
-        return None
-
-
 class Client:
-    def __init__(self):
-        self.base = os.environ.get("COMFYUI_URL", "").strip().rstrip("/")
-        u = urllib.parse.urlsplit(self.base)
-        require(u.scheme in ("http", "https") and u.hostname and not u.netloc.count("@")
-                and not u.query and not u.fragment, "COMFYUI_URL 应为实例根地址，可含路径前缀，不含凭据或查询串")
+    def __init__(self, ask=False):
+        c = load()["comfyui"]
+        self.base = comfy_url(c)
+        self.key = credential("comfyui", ask) if c["auth"] == "bearer" else None
         self.fingerprint = hashlib.sha256(self.base.encode()).hexdigest()
         self.http = urllib.request.build_opener(NoRedirect())
 
     def request(self, route, body=None, kind="application/json", dest=None):
-        req = urllib.request.Request(self.base + route, data=body,
-                                     headers={"Content-Type": kind} if body is not None else {})
+        headers = {"Content-Type": kind} if body is not None else {}
+        if self.key:
+            headers["Authorization"] = "Bearer " + self.key
+        req = urllib.request.Request(self.base + route, data=body, headers=headers)
         try:
             with self.http.open(req, timeout=90) as response:
                 if dest is None:
@@ -103,7 +101,9 @@ class Client:
                     while chunk := response.read(1024 * 1024):
                         target.write(chunk)
         except urllib.error.HTTPError as e:
-            raise ValueError(f"{route.split('?')[0]} 返回 HTTP {e.code}，检查接口和节点设置") from None
+            raise http_error(e.code) from None
+        except (OSError, ValueError, http.client.HTTPException):
+            raise ValueError("无法取得 ComfyUI 响应。请检查地址、网络和网关配置") from None
 
     def upload(self, file, name):
         require(file.stat().st_size <= 64 * 1024 * 1024, "单个输入超过 64 MiB，请缩短试唱或用 --preloaded")
@@ -167,14 +167,16 @@ def collect(client, take, wait):
             print("注意：实际节拍或帧数与计划不同，请按实测值复核口型。")
 
 
-def main():
+def main(argv=None):
     cli = argparse.ArgumentParser(description=__doc__)
     sub = cli.add_subparsers(dest="cmd", required=True)
     for cmd in ("plan", "submit", "receive"):
         p = sub.add_parser(cmd)
         p.add_argument("take", type=Path)
+        if cmd != "plan":
+            p.add_argument("--ask", action="store_true", help="本次在终端隐藏输入密钥")
         if cmd != "receive":
-            p.add_argument("--workflow", type=Path, default=DEFAULT)
+            p.add_argument("--workflow", type=Path)
             p.add_argument("--preloaded", nargs=2, metavar=("IMAGE", "AUDIO"))
         if cmd == "plan":
             p.add_argument("--out", type=Path, help="保存可在 ComfyUI 中检查的 API 节点表")
@@ -182,13 +184,13 @@ def main():
             p.add_argument("--send", action="store_true", help="实际上传并提交一次")
         if cmd == "receive":
             p.add_argument("--wait", type=int, default=0, help="最多等待秒数")
-    a = cli.parse_args()
+    a = cli.parse_args(argv)
     take = a.take.resolve(strict=True)
     if a.cmd == "receive":
         require(0 <= a.wait <= 86400, "wait 范围为 0–86400 秒")
-        return collect(Client(), take, a.wait)
+        return collect(Client(a.ask), take, a.wait)
     pilot = read(take / "pilot.json")
-    workflow = local(a.workflow)
+    workflow = local(a.workflow or resource(load()["comfyui"]["workflow"]))
     names = a.preloaded or ["face.png", "voice.wav"]
     graph = compile_graph(workflow, pilot, *names)
     if not a.preloaded:
@@ -201,7 +203,7 @@ def main():
     lock = take / "submission.json"
     require(not lock.exists() and not (take / "job.json").exists(),
             "此目录已尝试提交。先查实例队列或使用 receive，避免重复计费")
-    client = Client()
+    client = Client(a.ask)
     validate_nodes(graph, client.request("/object_info"))
     if not a.preloaded:
         prefix = "mv_" + uuid.uuid4().hex[:12] + "_"

@@ -32,3 +32,22 @@ output/
 *.onnx
 *.pt
 *.part
+# Private connection settings and local request records
+mv.config*.json
+*.private.json
+*.log
+*.pem
+*.key
+*.crt
+*.auth
+*.secrets
+submission.json
+job.json
+video-job.json
+video-submission.json
+
+# Small still embedded in the manual
+!docs/performance.jpg
+!docs/pedal.jpg
+!docs/duet.jpg
+!docs/jump.jpg

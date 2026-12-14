@@ -1,10 +1,12 @@
 # 从试唱参数到生成实例
 
+首次使用先看 [连接设置](connections.md)。本文的 `scripts/comfy.py` 直连 ComfyUI。希望按配置在 ComfyUI 和 [视频 API](video-api.md) 间切换时，使用 `scripts/video.py`。用 [Suno MCP](suno.md) 取得获准的音频后，可以从下面第一步继续。
+
 ## 分清三件事
 
 - **智能体**读取 `SKILL.md`，分析参考、组织分镜、选择命令、检查返回值。可使用 DeepSeek 或其他模型。若产品只有聊天界面，没有文件与命令工具，就把脚本交给人来运行。支持工具调用的宿主还需要实现工具本身，见 [DeepSeek 工具调用说明](https://api-docs.deepseek.com/guides/tool_calls/)。
 - **ComfyUI** 根据工作流生成视频。模型权重装在实例上。脚本不指定设备、显卡数量或服务商。单卡和云端均可使用适合其资源的工作流。
-- **脚本与三套网页**负责切音频、准备输入、提交、收片、剪辑和验收。网页不发起生成，也不自动加载外部资源。点击作者链接时才会打开外部网站。
+- **脚本、三套制作工具和连接设置页**负责切音频、准备输入、提交、收片、剪辑和验收。网页不发起生成，也不自动加载外部资源。点击作者链接时才会打开外部网站。
 
 ## 1 · 准备一条试唱
 
@@ -41,7 +43,7 @@ python3 scripts/comfy.py plan work/S01-a --out work/S01-a/compiled.json
 
 ## 3 · 连接、提交一次、按原编号取回
 
-先把下例的示例域名换成自己的实例根地址。不要把管理页面、共享页面、`/prompt` 或带凭据的地址填进来。
+可以在 `mv.config.json` 设置 `comfyui.url`，也可用下例的环境变量覆盖。请换成自己的实例根地址。受保护的 HTTPS 网关可选择 `bearer`，通过 `MV_COMFY_KEY` 或提交和接收时的 `--ask` 提供凭据。不要把管理页面、共享页面、`/prompt` 或带凭据的地址填进来。
 
 ```bash
 export COMFYUI_URL="https://comfy.example.org"

@@ -1,0 +1,24 @@
+{
+  "schema": "mv-connections/1",
+  "planner": {
+    "mode": "agent",
+    "base_url": "https://api.deepseek.com",
+    "model": "deepseek-flash"
+  },
+  "music": {
+    "mode": "file",
+    "server": "suno"
+  },
+  "video": {
+    "mode": "comfyui",
+    "base_url": "",
+    "model": "wan2.2-s2v",
+    "resolution": "480P",
+    "mapping": "references/video-api.example.json"
+  },
+  "comfyui": {
+    "url": "",
+    "workflow": "workflows/wan-s2v.json",
+    "auth": "none"
+  }
+}

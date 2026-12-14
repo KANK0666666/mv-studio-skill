@@ -1,0 +1,19 @@
+{
+  "schema": "mv-video-api/1",
+  "create": "/jobs",
+  "query": "/jobs/{id}",
+  "body": {
+    "model": "{{model}}",
+    "prompt": "{{prompt}}",
+    "image_url": "{{image_url}}",
+    "audio_url": "{{audio_url}}",
+    "duration": "{{seconds}}",
+    "seed": "{{seed}}"
+  },
+  "id_field": "data.id",
+  "state_field": "data.status",
+  "url_field": "data.video_url",
+  "success": ["succeeded", "completed"],
+  "pending": ["queued", "running", "pending"],
+  "download_hosts": []
+}
